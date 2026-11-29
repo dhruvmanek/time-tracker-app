@@ -4,14 +4,15 @@ The single source of truth for what is live right now. Update it whenever a vers
 over-the-air (OTA) update ships, or prices, keywords or links change. For history, see
 `CHANGELOG.md`.
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-29_
 
 ## Live versions
 | | |
 |---|---|
 | App Store version | **1.0.1** (iOS) |
-| Last OTA update | **2026-11-27** to channel `production` (runtime version 1.0.1): "Rate Tikko" opens the App Store review page; gettikko.com links |
+| Last OTA update | **2026-11-29** to channel `production` (runtime version 1.0.1): quick notification buttons log in the background; buttons picked per hour; recap waits for the last check-in; "Nice!" and "Good night" end on Today |
 | OTA reaches | 1.0.1 builds only. Version 1.0 has no OTA support |
+| Next version | **1.0.2** created in App Store Connect (not submitted): support URL and privacy policy URL changed to gettikko.com |
 | Bundle ID / Apple ID | `com.dhruvmanek.tikk` / `6835830059` |
 
 ## Prices (RevenueCat entitlement `premium`, offering `default`)
