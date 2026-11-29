@@ -48,6 +48,20 @@ Docs: https://docs.expo.dev/eas/index.md
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
+## Saving builds (EAS free plan)
+
+The EAS free plan gives a limited number of builds per month. Before asking for a build:
+
+- **Only native changes need a build:** a new package with native code, a new file in `modules/`,
+  app.json plugins/permissions/icon, or a new version number. Everything else (screens, text,
+  logic in `src/`) can ship with `eas update` instead, for free.
+- **Batch:** collect every native change for a version into one build, and say clearly
+  what still needs a build in `docs/STATUS.md`.
+- **Test JS fixes on TestFlight with OTA:** `runtimeVersion` follows the app version, so an
+  `eas update --channel production` made while the App Store has an older version only reaches
+  TestFlight builds of the new version. Fix, update, re-test, with no new build.
+- Run typecheck, lint and a web-preview check before any build, so a build isn't wasted.
+
 ## Changelog (required for every change that ships)
 
 Whenever you make a change that will reach users (an App Store version or an `eas update`),

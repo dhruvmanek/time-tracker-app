@@ -59,15 +59,11 @@ export function detailQuestion(id: string): string | undefined {
   return DETAIL_PROMPTS[id]?.question ?? (isCustom(id) ? 'Anything to note?' : undefined);
 }
 
-/** Emojis offered when adding your own activity, grouped so they're easy to scan. */
-export const EMOJI_GROUPS: { label: string; emojis: string[] }[] = [
-  { label: 'Move', emojis: ['🏋️', '🧘', '🏊', '🚴', '⚽', '🏀', '🎾', '🥾', '💃', '🧗'] },
-  { label: 'Create', emojis: ['🎸', '🎹', '🎤', '🎨', '✍️', '📷', '🧶', '🪴', '🧩', '🛠️'] },
-  { label: 'Life', emojis: ['🧑‍🍳', '🐶', '👶', '🛍️', '🧹', '🛁', '🙏', '🚶', '☕', '🍻'] },
-  { label: 'Work & mind', emojis: ['💼', '📝', '📊', '💡', '🗣️', '📞', '🧠', '🎓', '🌐', '⭐'] },
-  { label: 'Screens', emojis: ['🎲', '📺', '🎧', '💬', '🕹️', '🛋️', '📖', '🎬', '📰', '😴'] },
+/** Emojis offered when adding your own activity. Any other emoji can be typed in. */
+export const EMOJI_CHOICES = [
+  '🎸', '🏋️', '✍️', '🎨', '🧑‍🍳', '🐶', '🌿', '🎹', '🧩', '🛠️', '📷', '🧶',
+  '🏊', '🚴', '⚽', '🎤', '💼', '🙏', '👶', '🛍️', '🧹', '🎲', '📝', '⭐',
 ];
-export const EMOJI_CHOICES = EMOJI_GROUPS.flatMap((g) => g.emojis);
 
 /** Shown as buttons on the check-in notification until the user has some history. */
 export const DEFAULT_QUICK_IDS = ['work', 'learn', 'scroll', 'meals'];
