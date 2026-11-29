@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui';
 import { C, F, R, S, sticker } from '@/constants/theme';
 import { track } from '@/lib/analytics';
-import { EMOJI_CHOICES, getCategory } from '@/lib/categories';
+import { EMOJI_CHOICES, EMOJI_GROUPS, getCategory } from '@/lib/categories';
 import { refreshActions } from '@/lib/notifications';
 import { addCustomCategory, removeCustomCategory, updateCustomCategory } from '@/lib/store';
 import type { CategoryKind } from '@/lib/types';
@@ -27,7 +27,6 @@ export default function AddActivityScreen() {
   const insets = useSafeAreaInsets();
   const [name, setName] = useState(existing?.name ?? '');
   const [emoji, setEmoji] = useState(existing?.emoji ?? EMOJI_CHOICES[0]);
-  const [ownEmoji, setOwnEmoji] = useState(existing && !EMOJI_CHOICES.includes(existing.emoji) ? existing.emoji : '');
   const [kind, setKind] = useState<CategoryKind>(existing?.kind ?? 'focus');
   const ok = name.trim().length > 0;
 
@@ -61,10 +60,20 @@ export default function AddActivityScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + S.lg }]}
+        contentContainerStyle={[styles.content, { paddingBottom: S.lg }]}
         keyboardShouldPersistTaps="handled">
         <View style={styles.grabber} />
         <Text style={styles.title}>{id ? 'Edit activity' : 'New activity'}</Text>
+
+        {/* How it will look in the check-in grid. */}
+        <View style={styles.previewRow}>
+          <View style={styles.preview}>
+            <Text style={{ fontSize: 34 }}>{emoji}</Text>
+            <Text style={styles.previewText} numberOfLines={2}>
+              {name.trim() || 'Your activity'}
+            </Text>
+          </View>
+        </View>
 
         <TextInput
           value={name}
@@ -76,35 +85,6 @@ export default function AddActivityScreen() {
           autoFocus={!id}
           returnKeyType="done"
         />
-
-        <Text style={styles.cap}>PICK AN EMOJI</Text>
-        <View style={styles.emojis}>
-          {EMOJI_CHOICES.map((e) => (
-            <Pressable
-              key={e}
-              onPress={() => {
-                setEmoji(e);
-                setOwnEmoji('');
-              }}
-              style={[styles.emoji, emoji === e && styles.emojiOn]}>
-              <Text style={{ fontSize: 24 }}>{e}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <View style={styles.ownRow}>
-          <Text style={styles.ownLabel}>Or type your own</Text>
-          <TextInput
-            value={ownEmoji}
-            onChangeText={(t) => {
-              const v = t.trim();
-              setOwnEmoji(v);
-              if (v) setEmoji(v);
-            }}
-            placeholder="🙂"
-            style={[styles.ownInput, ownEmoji && emoji === ownEmoji && styles.emojiOn]}
-            maxLength={8}
-          />
-        </View>
 
         <Text style={styles.cap}>HOW SHOULD IT COUNT?</Text>
         <View style={styles.segment}>
@@ -123,18 +103,54 @@ export default function AddActivityScreen() {
               : 'Neither focus nor distracted, like meals or chores.'}
         </Text>
 
-        <Button label={id ? 'Save' : 'Add activity'} onPress={save} disabled={!ok} style={{ marginTop: S.sm }} />
+        <Text style={styles.cap}>TAP AN EMOJI</Text>
+        {existing && !EMOJI_CHOICES.includes(existing.emoji) ? (
+          <View style={styles.emojis}>
+            <EmojiButton e={existing.emoji} on={emoji === existing.emoji} onPress={() => setEmoji(existing.emoji)} />
+          </View>
+        ) : null}
+        {EMOJI_GROUPS.map((g) => (
+          <View key={g.label} style={{ gap: 6 }}>
+            <Text style={styles.group}>{g.label}</Text>
+            <View style={styles.emojis}>
+              {g.emojis.map((e) => (
+                <EmojiButton key={e} e={e} on={emoji === e} onPress={() => setEmoji(e)} />
+              ))}
+            </View>
+          </View>
+        ))}
+
+      </ScrollView>
+      {/* Always visible, however far you scroll through the emojis. */}
+      <View style={[styles.footer, { paddingBottom: insets.bottom + S.sm }]}>
+        <Button label={id ? 'Save' : 'Add activity'} onPress={save} disabled={!ok} />
         {id ? (
-          <Pressable onPress={remove} style={{ alignSelf: 'center', padding: S.sm }}>
+          <Pressable onPress={remove} style={{ alignSelf: 'center', padding: S.xs }}>
             <Text style={styles.remove}>Remove activity</Text>
           </Pressable>
         ) : null}
-      </ScrollView>
+      </View>
     </KeyboardAvoidingView>
   );
 }
 
+function EmojiButton({ e, on, onPress }: { e: string; on: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={[styles.emoji, on && styles.emojiOn]} accessibilityLabel={e}>
+      <Text style={{ fontSize: 24 }}>{e}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  footer: {
+    paddingHorizontal: S.md + 2,
+    paddingTop: S.sm,
+    gap: 2,
+    backgroundColor: C.bg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: C.line,
+  },
   content: { padding: S.md + 2, gap: 12 },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.faint, marginBottom: S.xs },
   title: { fontFamily: F.display, fontSize: 28, color: C.ink },
@@ -149,10 +165,23 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: C.ink,
   },
+  previewRow: { alignItems: 'center' },
+  preview: {
+    width: 120,
+    borderRadius: R.md,
+    backgroundColor: C.card,
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 6,
+    gap: 4,
+    ...sticker,
+  },
+  previewText: { fontFamily: F.semibold, fontSize: 13, color: C.ink, textAlign: 'center' },
+  group: { fontFamily: F.semibold, fontSize: 13, color: C.sub },
   cap: { fontFamily: F.bold, fontSize: 12, letterSpacing: 1, color: C.sub, marginTop: S.xs },
-  emojis: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  emojis: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
   emoji: {
-    width: 46,
+    width: '18%',
     height: 46,
     borderRadius: 12,
     backgroundColor: C.card,
@@ -162,18 +191,6 @@ const styles = StyleSheet.create({
     borderColor: C.line,
   },
   emojiOn: { borderWidth: 2, borderColor: C.accent, backgroundColor: C.accentSoft },
-  ownRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  ownLabel: { fontFamily: F.medium, fontSize: 14, color: C.sub },
-  ownInput: {
-    width: 60,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.line,
-    textAlign: 'center',
-    fontSize: 24,
-  },
   segment: { flexDirection: 'row', backgroundColor: C.cardAlt, borderRadius: R.pill, padding: 3 },
   segItem: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: R.pill },
   segActive: { backgroundColor: C.card, ...sticker },

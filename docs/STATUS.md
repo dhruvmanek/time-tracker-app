@@ -12,7 +12,7 @@ _Last updated: 2026-11-29_
 | App Store version | **1.0.1** (iOS) |
 | Last OTA update | **2026-11-29** to channel `production` (runtime version 1.0.1): quick notification buttons log in the background; buttons picked per hour; recap waits for the last check-in; "Nice!" and "Good night" end on Today |
 | OTA reaches | 1.0.1 builds only. Version 1.0 has no OTA support |
-| Next version | **1.0.2** created in App Store Connect, not submitted. Code ready on GitHub (name, sharing, patterns, own activities, weekly note); needs a new build. Listing: support and privacy URLs changed to gettikko.com |
+| Next version | **1.0.2** created in App Store Connect, not submitted. First TestFlight build tested; fixes for sharing (image file via expo-sharing), share-screen layout and the emoji picker are on GitHub and need one more build. Listing: support and privacy URLs changed to gettikko.com |
 | Bundle ID / Apple ID | `com.dhruvmanek.tikk` / `6835830059` |
 
 ## Prices (RevenueCat entitlement `premium`, offering `default`)
