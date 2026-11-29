@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EmojiInput } from '@/components/emoji-input';
 import { Button } from '@/components/ui';
 import { C, F, R, S, sticker } from '@/constants/theme';
 import { track } from '@/lib/analytics';
@@ -27,6 +28,8 @@ export default function AddActivityScreen() {
   const insets = useSafeAreaInsets();
   const [name, setName] = useState(existing?.name ?? '');
   const [emoji, setEmoji] = useState(existing?.emoji ?? EMOJI_CHOICES[0]);
+  // An emoji picked from the keyboard rather than the list.
+  const [custom, setCustom] = useState(existing && !EMOJI_CHOICES.includes(existing.emoji) ? existing.emoji : '');
   const [kind, setKind] = useState<CategoryKind>(existing?.kind ?? 'focus');
   const ok = name.trim().length > 0;
 
@@ -104,11 +107,20 @@ export default function AddActivityScreen() {
         </Text>
 
         <Text style={styles.cap}>TAP AN EMOJI</Text>
-        {existing && !EMOJI_CHOICES.includes(existing.emoji) ? (
-          <View style={styles.emojis}>
-            <EmojiButton e={existing.emoji} on={emoji === existing.emoji} onPress={() => setEmoji(existing.emoji)} />
+        <View style={styles.anyRow}>
+          <EmojiInput
+            value={custom}
+            onChange={(e) => {
+              setCustom(e);
+              setEmoji(e);
+            }}
+            style={[styles.anyBox, custom !== '' && emoji === custom && styles.emojiOn]}
+          />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.anyTitle}>Any emoji you like</Text>
+            <Text style={styles.anySub}>Tap the box to open the emoji keyboard.</Text>
           </View>
-        ) : null}
+        </View>
         {EMOJI_GROUPS.map((g) => (
           <View key={g.label} style={{ gap: 6 }}>
             <Text style={styles.group}>{g.label}</Text>
@@ -177,6 +189,18 @@ const styles = StyleSheet.create({
     ...sticker,
   },
   previewText: { fontFamily: F.semibold, fontSize: 13, color: C.ink, textAlign: 'center' },
+  anyRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  anyBox: {
+    width: 58,
+    height: 58,
+    borderRadius: 14,
+    backgroundColor: C.card,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: C.accent,
+  },
+  anyTitle: { fontFamily: F.semibold, fontSize: 15, color: C.ink },
+  anySub: { fontFamily: F.regular, fontSize: 13, color: C.sub, marginTop: 2 },
   group: { fontFamily: F.semibold, fontSize: 13, color: C.sub },
   cap: { fontFamily: F.bold, fontSize: 12, letterSpacing: 1, color: C.sub, marginTop: S.xs },
   emojis: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
