@@ -12,7 +12,7 @@ the numbers.
 ## Unreleased
 Version 1.0.2 (App Store build, not yet submitted):
 - **Onboarding:** new "What should Tikko call you?" step right after the welcome (optional). Tikko uses your name on Today, in the recap and in the weekly note.
-- **Notifications:** new weekly note every Sunday at 7 PM: "Your week with Tikko is ready".
+- **Notifications:** new weekly note every Sunday at 7:30 PM (so it never arrives together with a check-in): "Your week with Tikko is ready".
 - "Share my day" on the evening recap and "Share my week" on the weekly note: a story-sized picture (focus score, hour strip, Tikko) shared as an image to Instagram, WhatsApp and more. It never shows your name or typed details.
 - Tikko points out your own patterns on Today, e.g. "Heads up: 8 PM–11 PM is usually TV & games. Book tonight?" (only after seeing it 3+ times).
 - Add your own activities from the check-in screen or Settings → My activities: a name, an emoji picked from 50 grouped choices (with a live preview), and whether it counts as focus, other or distracted. They also appear on the notification buttons.

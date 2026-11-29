@@ -153,14 +153,15 @@ async function doReschedule() {
     });
   }
 
-  // "Your week with Tikko", every Sunday at 7 PM (iOS weekdays: 1 = Sunday).
+  // "Your week with Tikko", every Sunday at 7:30 PM (iOS weekdays: 1 = Sunday).
+  // Check-ins ring on the hour and the recap at :15, so :30 never lands on top of them.
   await Notifications.scheduleNotificationAsync({
     content: {
       title: 'Tikko ✉️',
       body: 'Your week with Tikko is ready. See your best day and one idea for next week.',
       data: { kind: 'week' },
     },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 1, hour: 19, minute: 0 },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 1, hour: 19, minute: 30 },
   });
 
   // The evening recap, 15 minutes after the last check-in.
