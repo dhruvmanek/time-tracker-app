@@ -17,6 +17,7 @@ import { track } from '@/lib/analytics';
 import { onCelebrate } from '@/lib/celebrate';
 import { enableCheckIns } from '@/lib/notifications';
 import { useCheckInsOn } from '@/hooks/use-checkins-on';
+import { recapDate } from '@/lib/recap';
 import { energyFor, moodForEnergy, pendingRange, streak, summarize } from '@/lib/stats';
 import { updateSettings, useAppState } from '@/lib/store';
 import { dateKey, formatHour, formatRange } from '@/lib/time';
@@ -47,8 +48,10 @@ export default function HomeScreen() {
   const asleep = !pending && (hour >= dayEnd || hour < dayStart);
   const days = streak(state, now);
   const due = Math.max(Math.min(hour, dayEnd) - dayStart, summary.logged, 0);
-  // From the last hour of your day until bedtime, Home offers the recap.
-  const evening = summary.logged > 0 && (hour >= dayEnd - 1 || hour < dayStart);
+  // Once the last check-in of the day is done (and nothing is left to log), Home offers the recap.
+  // After midnight, that's yesterday's recap.
+  const recapDay = hour < dayStart ? state.logs[recapDate(state, now)] ?? {} : day;
+  const evening = !pending && (hour >= dayEnd || hour < dayStart) && Object.keys(recapDay).length > 0;
 
   const question = pending
     ? `What did you do from ${formatRange(pending.start, pending.end).replace('–', ' to ')}?`

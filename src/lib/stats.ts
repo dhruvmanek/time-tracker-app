@@ -123,6 +123,35 @@ export function topCategoryIds(state: AppState, fallback: string[], today = new 
   return result.slice(0, 4);
 }
 
+/**
+ * Notification buttons for one check-in slot (e.g. 2–3 PM): what this person usually
+ * logs at that time of day, recent days counting more, topped up with their overall
+ * favourites. So someone who exercises at 2 PM every day sees "Exercise" at 3 PM.
+ */
+export function slotCategoryIds(
+  state: AppState,
+  start: number,
+  end: number,
+  fallback: string[],
+  today = new Date(),
+): string[] {
+  const score = new Map<string, number>();
+  for (let i = 0; i < 21; i++) {
+    const day = state.logs[dateKey(addDays(today, -i))];
+    if (!day) continue;
+    const weight = i < 7 ? 3 : i < 14 ? 2 : 1;
+    for (let h = start; h < end; h++) {
+      const log = day[h];
+      if (log) score.set(log.categoryId, (score.get(log.categoryId) ?? 0) + weight);
+    }
+  }
+  const valid = new Set(CATEGORIES.map((c) => c.id));
+  const ranked = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+  return [...ranked, ...topCategoryIds(state, fallback, today)]
+    .filter((id, i, arr) => valid.has(id) && arr.indexOf(id) === i)
+    .slice(0, 3);
+}
+
 /** For each hour of the day, the share of logged days where it was a drain hour. */
 export function drainByHour(state: AppState, days: number, today = new Date()) {
   const result: { hour: number; drain: number; total: number }[] = [];

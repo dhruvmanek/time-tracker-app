@@ -10,6 +10,10 @@ onboarding, the paywall, pricing, notifications, or the App Store listing, becau
 the numbers.
 
 ## Unreleased
+- **Notifications:** the quick buttons (e.g. "Deep work") now log the hour without opening Tikko, so you stay where you were. "Something else…" still opens the app.
+- **Notifications:** the 3 buttons are now picked for each hour from what you usually do at that time (e.g. Exercise at 3 PM if you exercise then), and update after every log. The in-app check-in's "Your usuals" works the same way.
+- The "See today's recap" button on Today now waits until the last check-in of the day is logged.
+- After "Nice!" on the "Hour logged" screen and "Good night, Tikko" on the recap, you land on Today.
 
 ## OTA (2026-11-27)
 - "Rate Tikko" in Settings now opens the App Store review page.

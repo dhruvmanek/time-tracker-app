@@ -168,7 +168,7 @@ export default function RecapScreen() {
           }
         />
 
-        <Button label="Good night, Tikko 🌙" onPress={() => router.back()} style={{ marginTop: S.xs }} />
+        <Button label="Good night, Tikko 🌙" onPress={() => router.dismissTo('/')} style={{ marginTop: S.xs }} />
       </ScrollView>
     </View>
   );

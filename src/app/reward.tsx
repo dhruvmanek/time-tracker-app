@@ -73,7 +73,8 @@ export default function RewardScreen() {
 
   const done = () => {
     saveDetail();
-    router.back();
+    // Always finish on Today, wherever the check-in started.
+    router.dismissTo('/');
     setTimeout(() => celebrate('ring'), 350);
     // A good moment to ask for a rating: they just logged and are on a streak.
     setTimeout(() => maybeAskForReview(days), 1200);

@@ -4,16 +4,19 @@
 // about 2–3 PM). Long-pressing it shows buttons for your most-used categories,
 // so you can log without typing. Tapping the notification itself opens the
 // check-in screen.
+//
+// The buttons are picked per time slot from what the person usually does then, and
+// they log quietly in the background: the app doesn't open, so you stay where you were.
 
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import { Linking, Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 
 import { DEFAULT_QUICK_IDS, getCategory } from './categories';
 import { track } from './analytics';
 import { recordLog, type RewardParams } from './log';
 import { getState, markResponseHandled, ready } from './store';
-import { checkInHours, topCategoryIds } from './stats';
+import { checkInHours, slotCategoryIds } from './stats';
 import { dateKey, formatHour } from './time';
 
 const CATEGORY_ID = 'checkin';
@@ -68,25 +71,35 @@ export async function requestPermission(): Promise<boolean> {
   return asked.granted;
 }
 
+/** One notification category per check-in slot, so each hour can have its own buttons. */
+const slotCategory = (end: number) => `${CATEGORY_ID}-${end % 24}`;
+
 /**
- * Notification buttons: your 3 most-used activities, plus "Something else",
- * which opens the full check-in screen. Refreshed each app launch.
+ * Notification buttons for every check-in slot: the 3 activities this person usually
+ * logs at that time, plus "Something else", which opens the full check-in screen.
+ * iOS reads the buttons when a notification arrives, so refreshing them after each log
+ * updates tomorrow's buttons without rescheduling anything.
  */
-async function registerActions() {
-  const ids = topCategoryIds(getState(), DEFAULT_QUICK_IDS).slice(0, 3);
-  await Notifications.setNotificationCategoryAsync(CATEGORY_ID, [
-    ...ids.map((id) => {
-      const c = getCategory(id);
-      return {
-        identifier: ACTION_PREFIX + id,
-        buttonTitle: `${c.emoji} ${c.name}`,
-        // iOS only delivers button taps to a closed app if it opens the app.
-        // The app opens straight onto the "Hour logged" reward screen.
-        options: { opensAppToForeground: true },
-      };
-    }),
-    { identifier: OTHER_ACTION, buttonTitle: '✏️ Something else…', options: { opensAppToForeground: true } },
-  ]);
+export async function refreshActions() {
+  if (!supported) return;
+  const state = getState();
+  const { interval } = state.settings;
+  await Promise.all(
+    checkInHours(state.settings).map((end) =>
+      Notifications.setNotificationCategoryAsync(slotCategory(end), [
+        ...slotCategoryIds(state, end - interval, end, DEFAULT_QUICK_IDS).map((id) => {
+          const c = getCategory(id);
+          return {
+            identifier: ACTION_PREFIX + id,
+            buttonTitle: `${c.emoji} ${c.name}`,
+            // Logs in the background: the app doesn't open.
+            options: { opensAppToForeground: false },
+          };
+        }),
+        { identifier: OTHER_ACTION, buttonTitle: '✏️ Something else…', options: { opensAppToForeground: true } },
+      ]),
+    ),
+  );
 }
 
 /** iOS reports a notification's time in seconds, Android in milliseconds. */
@@ -117,7 +130,7 @@ async function doReschedule() {
   const granted = (await Notifications.getPermissionsAsync()).granted;
   if (!granted) return;
 
-  await registerActions();
+  await refreshActions();
   const hours = checkInHours(settings);
   for (const [i, hour] of hours.entries()) {
     const start = hour - settings.interval;
@@ -128,7 +141,7 @@ async function doReschedule() {
       content: {
         title: 'Tikko ⏳',
         body: `${body} Hold to log in one tap.`,
-        categoryIdentifier: CATEGORY_ID,
+        categoryIdentifier: slotCategory(hour),
         data: { start, end: hour },
       },
       trigger: {
@@ -180,7 +193,11 @@ async function handleResponse(
   if (actionIdentifier.startsWith(ACTION_PREFIX)) {
     const categoryId = actionIdentifier.slice(ACTION_PREFIX.length);
     track('notification_opened', { action: 'quick_log' });
-    onQuickLog(recordLog(date, data.start, data.end, categoryId, undefined, 'notification'));
+    const reward = recordLog(date, data.start, data.end, categoryId, undefined, 'notification');
+    refreshActions().catch(() => {});
+    // Logged from the lock screen or another app: stay there. Only if Tikko is already
+    // open on screen do we show the "Hour logged" screen.
+    if (AppState.currentState === 'active') onQuickLog(reward);
   } else {
     track('notification_opened', { action: actionIdentifier === OTHER_ACTION ? 'something_else' : 'open' });
     router.push({

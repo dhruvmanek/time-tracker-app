@@ -8,7 +8,8 @@ import { Small, Title } from '@/components/ui';
 import { C, F, R, S, sticker } from '@/constants/theme';
 import { CATEGORIES, DEFAULT_QUICK_IDS, getCategory } from '@/lib/categories';
 import { recordLog } from '@/lib/log';
-import { pendingRange, topCategoryIds } from '@/lib/stats';
+import { refreshActions } from '@/lib/notifications';
+import { pendingRange, slotCategoryIds } from '@/lib/stats';
 import { clearHour, getState, useAppState } from '@/lib/store';
 import { dateKey, formatHour, formatRange } from '@/lib/time';
 import type { Category } from '@/lib/types';
@@ -30,13 +31,15 @@ export default function CheckInScreen() {
   const previous = day[start - 1];
   const minStart = Math.max(state.settings.dayStart, end - 6, 0);
 
-  const usualIds = topCategoryIds(state, DEFAULT_QUICK_IDS).slice(0, 3);
+  // What this person usually does at this time of day, same as the notification buttons.
+  const usualIds = slotCategoryIds(state, start, end, DEFAULT_QUICK_IDS);
   const usuals = usualIds.map(getCategory);
   const others = CATEGORIES.filter((c) => !usualIds.includes(c.id));
 
   const log = (categoryId: string, detail?: string, source: 'app' | 'same_as_before' = 'app') => {
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     const result = recordLog(date, start, end, categoryId, detail, source);
+    refreshActions().catch(() => {});
     router.replace({ pathname: '/reward', params: result });
   };
 
