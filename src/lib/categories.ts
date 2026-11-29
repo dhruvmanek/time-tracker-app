@@ -1,6 +1,7 @@
 import type { PropId } from '@/components/tikko';
 import { C } from '@/constants/theme';
-import type { Category } from './types';
+import { getState } from './store';
+import type { AppState, Category } from './types';
 
 export const CATEGORIES: Category[] = [
   { id: 'work', name: 'Deep work', emoji: '💻', color: '#2FB37A', kind: 'focus' },
@@ -30,8 +31,39 @@ export const UNKNOWN: Category = {
 const byId = new Map(CATEGORIES.map((c) => [c.id, c]));
 
 export function getCategory(id: string): Category {
-  return byId.get(id) ?? UNKNOWN;
+  return byId.get(id) ?? getState().customCategories?.find((c) => c.id === id) ?? UNKNOWN;
 }
+
+/** An activity name inside a sentence: "TV & games" → "TV & games", "Social media" → "social media". */
+export function lowerName(name: string): string {
+  return name
+    .split(' ')
+    .map((w) => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase()))
+    .join(' ');
+}
+
+export const isCustom = (id: string) => id.startsWith('custom-');
+
+/** Built-in activities plus the user's own (not removed ones), for pickers and buttons. */
+export function activeCategories(state: AppState = getState()): Category[] {
+  return [...CATEGORIES, ...(state.customCategories ?? []).filter((c) => !c.archived)];
+}
+
+/** What analytics may see: the user's own activity names never leave the phone. */
+export function analyticsCategory(id: string): string {
+  return isCustom(id) ? 'custom' : id;
+}
+
+/** The optional follow-up question after logging. Your own activities get a general one. */
+export function detailQuestion(id: string): string | undefined {
+  return DETAIL_PROMPTS[id]?.question ?? (isCustom(id) ? 'Anything to note?' : undefined);
+}
+
+/** Emojis offered when adding your own activity. */
+export const EMOJI_CHOICES = [
+  '🎸', '🏋️', '✍️', '🎨', '🧑‍🍳', '🐶', '🌿', '🎹', '🧩', '🛠️', '📷', '🧶',
+  '🏊', '🚴', '⚽', '🎤', '💼', '🙏', '👶', '🛍️', '🧹', '🎲', '📝', '⭐',
+];
 
 /** Shown as buttons on the check-in notification until the user has some history. */
 export const DEFAULT_QUICK_IDS = ['work', 'learn', 'scroll', 'meals'];

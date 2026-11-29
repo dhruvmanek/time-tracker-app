@@ -10,6 +10,15 @@ onboarding, the paywall, pricing, notifications, or the App Store listing, becau
 the numbers.
 
 ## Unreleased
+Version 1.0.2 (App Store build, not yet submitted):
+- **Onboarding:** new "What should Tikko call you?" step right after the welcome (optional). Tikko uses your name on Today, in the recap and in the weekly note.
+- **Notifications:** new weekly note every Sunday at 7 PM: "Your week with Tikko is ready".
+- "Share my day" on the evening recap and "Share my week" on the weekly note: a story-sized picture (focus score, hour strip, Tikko) for Instagram, WhatsApp and more. It never shows your name or typed details.
+- Tikko points out your own patterns on Today, e.g. "Heads up: 8 PM–11 PM is usually TV & games. Book tonight?" (only after seeing it 3+ times).
+- Add your own activities (name, emoji, focus / other / distracted) from the check-in screen or Settings → My activities. They also appear on the notification buttons.
+- Recap: title uses your name, and a "Your dream" line links today's focus hours to what you said you'd do with time back.
+- Settings: "Your name" and "My activities". Insights (last 7 days) links to the weekly note.
+- Privacy policy updated (name, own activities, sharing, weekly note).
 
 ## OTA (2026-11-29)
 - **Notifications:** the quick buttons (e.g. "Deep work") now log the hour without opening Tikko, so you stay where you were. "Something else…" still opens the app.

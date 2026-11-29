@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Tikko } from '@/components/tikko';
 import { Button } from '@/components/ui';
 import { C, F, R, S, sticker } from '@/constants/theme';
-import { CATEGORY_PROPS, DETAIL_PROMPTS, getCategory } from '@/lib/categories';
+import { analyticsCategory, CATEGORY_PROPS, detailQuestion, getCategory } from '@/lib/categories';
 import { track } from '@/lib/analytics';
 import { maybeAskForReview } from '@/lib/review';
 import { celebrate } from '@/lib/celebrate';
@@ -55,13 +55,13 @@ export default function RewardScreen() {
   const remaining = STREAK_MIN_HOURS - loggedToday;
 
   // Optional detail: a plain text box. Saved when you tap Done (or press return).
-  const prompt = DETAIL_PROMPTS[cat.id];
+  const prompt = detailQuestion(cat.id);
   const [draft, setDraft] = useState('');
   const canDetail = !!prompt && start >= 0;
   const saveDetail = () => {
     if (canDetail && draft.trim()) {
       setDetail(date, start, start + hours, draft);
-      track('checkin_detail_added', { category: cat.id });
+      track('checkin_detail_added', { category: analyticsCategory(cat.id) });
     }
   };
 
@@ -119,7 +119,7 @@ export default function RewardScreen() {
           {canDetail && (
             <Animated.View entering={FadeInDown.delay(350)} style={styles.detail}>
               <Text style={styles.question}>
-                {prompt.question} <Text style={styles.optional}>Optional</Text>
+                {prompt} <Text style={styles.optional}>Optional</Text>
               </Text>
               <TextInput
                 value={draft}

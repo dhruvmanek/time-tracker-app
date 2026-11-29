@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Small, Title } from '@/components/ui';
 import { C, F, R, S, sticker } from '@/constants/theme';
-import { CATEGORIES, DEFAULT_QUICK_IDS, getCategory } from '@/lib/categories';
+import { activeCategories, DEFAULT_QUICK_IDS, getCategory } from '@/lib/categories';
 import { recordLog } from '@/lib/log';
 import { refreshActions } from '@/lib/notifications';
 import { pendingRange, slotCategoryIds } from '@/lib/stats';
@@ -34,7 +34,7 @@ export default function CheckInScreen() {
   // What this person usually does at this time of day, same as the notification buttons.
   const usualIds = slotCategoryIds(state, start, end, DEFAULT_QUICK_IDS);
   const usuals = usualIds.map(getCategory);
-  const others = CATEGORIES.filter((c) => !usualIds.includes(c.id));
+  const others = activeCategories(state).filter((c) => !usualIds.includes(c.id));
 
   const log = (categoryId: string, detail?: string, source: 'app' | 'same_as_before' = 'app') => {
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -72,6 +72,13 @@ export default function CheckInScreen() {
         {others.map((c) => (
           <Tile key={c.id} category={c} selected={existing?.categoryId === c.id} onPress={() => log(c.id)} />
         ))}
+        <Pressable
+          onPress={() => router.push('/add-activity')}
+          style={({ pressed }) => [styles.tile, styles.addTile, pressed && { opacity: 0.7 }]}
+          accessibilityRole="button">
+          <Text style={{ fontSize: 24, color: C.accent }}>＋</Text>
+          <Text style={[styles.tileText, { color: C.accent }]}>Add your own</Text>
+        </Pressable>
       </View>
 
       {previous && (
@@ -176,6 +183,7 @@ const styles = StyleSheet.create({
     gap: 2,
     ...sticker,
   },
+  addTile: { borderWidth: 2, borderStyle: 'dashed', borderColor: C.accent, backgroundColor: C.accentSoft, shadowOpacity: 0 },
   tileText: { fontFamily: F.semibold, fontSize: 13, color: C.ink, textAlign: 'center' },
   extra: {
     marginTop: S.xs,

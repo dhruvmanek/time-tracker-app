@@ -17,6 +17,7 @@ import { track } from '@/lib/analytics';
 import { onCelebrate } from '@/lib/celebrate';
 import { enableCheckIns } from '@/lib/notifications';
 import { useCheckInsOn } from '@/hooks/use-checkins-on';
+import { currentPattern } from '@/lib/patterns';
 import { recapDate } from '@/lib/recap';
 import { energyFor, moodForEnergy, pendingRange, streak, summarize } from '@/lib/stats';
 import { updateSettings, useAppState } from '@/lib/store';
@@ -53,7 +54,12 @@ export default function HomeScreen() {
   const recapDay = hour < dayStart ? state.logs[recapDate(state, now)] ?? {} : day;
   const evening = !pending && (hour >= dayEnd || hour < dayStart) && Object.keys(recapDay).length > 0;
 
-  const question = pending
+  // Tikko mentions one of your own habits when it has spotted one (at least 3 times).
+  const pattern = asleep ? null : currentPattern(state, now);
+  const name = state.profile.name?.trim();
+  const question = pattern
+    ? pattern.text
+    : pending
     ? `What did you do from ${formatRange(pending.start, pending.end).replace('–', ' to ')}?`
     : asleep
       ? 'That’s a wrap for today. See you in the morning!'
@@ -79,7 +85,9 @@ export default function HomeScreen() {
           <Text style={styles.date}>
             {now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' }).toUpperCase()}
           </Text>
-          <Text style={styles.greeting}>{greeting(hour)}</Text>
+          <Text style={styles.greeting} numberOfLines={1} adjustsFontSizeToFit>
+            {greeting(hour, name)}
+          </Text>
         </View>
         <View style={styles.streak} accessibilityLabel={`${days} day streak`}>
           <Text style={styles.streakText}>🔥 {days}</Text>
@@ -88,7 +96,7 @@ export default function HomeScreen() {
 
       <View style={styles.bubbleWrap}>
         <Animated.View key={said ?? question} entering={FadeIn.duration(200)} style={styles.bubble}>
-          <Text style={styles.bubbleText} numberOfLines={2}>
+          <Text style={styles.bubbleText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
             {said ?? question}
           </Text>
           <View style={styles.bubbleTail} />
@@ -196,8 +204,12 @@ function homeMood(m: Mood): Mood {
   return m === 'radiant' ? 'happy' : m;
 }
 
-function greeting(h: number) {
-  if (h < 5) return 'Still up?';
+function greeting(h: number, name?: string) {
+  if (h < 5) return name ? `Still up, ${name}?` : 'Still up?';
+  return `${dayGreeting(h)}${name ? `, ${name}` : ''}`;
+}
+
+function dayGreeting(h: number) {
   if (h < 12) return 'Good morning';
   if (h < 17) return 'Good afternoon';
   return 'Good evening';

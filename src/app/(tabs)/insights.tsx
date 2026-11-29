@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -90,6 +91,19 @@ export default function InsightsScreen() {
           </Card>
 
           {range === 'week' && <DangerHours />}
+          {range === 'week' && (
+            <Pressable
+              onPress={() => router.push('/week')}
+              style={({ pressed }) => [styles.weekLink, pressed && { opacity: 0.85 }]}
+              accessibilityRole="button">
+              <Text style={{ fontSize: 26 }}>✉️</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.weekTitle}>Your week with Tikko</Text>
+                <Text style={styles.weekSub}>A short note on your week, and one idea for the next.</Text>
+              </View>
+              <Text style={styles.weekChevron}>›</Text>
+            </Pressable>
+          )}
         </>
       )}
     </ScrollView>
@@ -168,6 +182,19 @@ function Legend({ color, label }: { color: string; label: string }) {
 }
 
 const styles = StyleSheet.create({
+  weekLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: C.accentSoft,
+    borderRadius: R.lg,
+    padding: S.md,
+    borderWidth: 1,
+    borderColor: '#CDEBE7',
+  },
+  weekTitle: { fontFamily: F.semibold, fontSize: 16, color: C.ink },
+  weekSub: { fontFamily: F.regular, fontSize: 13.5, color: C.sub, marginTop: 2 },
+  weekChevron: { fontFamily: F.medium, fontSize: 24, color: C.accent },
   content: { padding: S.md, gap: S.md },
   segment: { flexDirection: 'row', backgroundColor: C.cardAlt, borderRadius: R.pill, padding: 4 },
   segItem: { flex: 1, paddingVertical: 10, borderRadius: R.pill, alignItems: 'center' },

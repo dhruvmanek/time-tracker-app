@@ -153,6 +153,16 @@ async function doReschedule() {
     });
   }
 
+  // "Your week with Tikko", every Sunday at 7 PM (iOS weekdays: 1 = Sunday).
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'Tikko ✉️',
+      body: 'Your week with Tikko is ready. See your best day and one idea for next week.',
+      data: { kind: 'week' },
+    },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 1, hour: 19, minute: 0 },
+  });
+
   // The evening recap, 15 minutes after the last check-in.
   await Notifications.scheduleNotificationAsync({
     content: {
@@ -182,6 +192,11 @@ async function handleResponse(
   if (data?.kind === 'recap') {
     track('notification_opened', { action: 'recap' });
     router.push('/recap');
+    return;
+  }
+  if (data?.kind === 'week') {
+    track('notification_opened', { action: 'week' });
+    router.push('/week');
     return;
   }
   if (typeof data?.start !== 'number' || typeof data?.end !== 'number') return;

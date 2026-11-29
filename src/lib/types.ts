@@ -9,6 +9,9 @@ export type Category = {
   kind: CategoryKind;
 };
 
+/** An activity the user created, e.g. "🎸 Guitar". Ids start with "custom-". */
+export type CustomCategory = Category & { archived?: boolean };
+
 /** One logged hour, e.g. 14:00–15:00 was "Deep work". */
 export type HourLog = {
   categoryId: string;
@@ -32,6 +35,8 @@ export type Settings = {
 
 /** Answers from the onboarding quiz. Used to personalise the app. */
 export type Profile = {
+  /** What Tikko calls you. Stays on the phone. */
+  name?: string;
   goal?: string;
   /** Category ids of the user's biggest time sinks (e.g. 'scroll', 'tv'). */
   sinks?: string[];
@@ -57,6 +62,8 @@ export type AppState = {
   settings: Settings;
   /** Logs keyed by local date "YYYY-MM-DD". */
   logs: Record<string, DayLog>;
+  /** Activities the user added themselves. Removed ones are kept (archived) so old logs still show. */
+  customCategories?: CustomCategory[];
   /** Notification responses already processed, so a tap is never counted twice. */
   handledResponses: string[];
 };

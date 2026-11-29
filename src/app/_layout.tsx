@@ -74,6 +74,10 @@ export default function RootLayout() {
         <Stack.Screen name="day" />
         <Stack.Screen name="recap" options={{ presentation: 'modal' }} />
         <Stack.Screen name="legal" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="share" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="week" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="add-activity" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="activities" />
         <Stack.Screen
           name="reward"
           options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }}

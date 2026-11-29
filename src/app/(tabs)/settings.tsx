@@ -19,11 +19,12 @@ import { useCheckInsOn } from '@/hooks/use-checkins-on';
 import { enableCheckIns, rescheduleAll } from '@/lib/notifications';
 import { manageSubscription, restore } from '@/lib/purchases';
 import { checkInHours } from '@/lib/stats';
-import { resetAll, updateSettings, useAppState } from '@/lib/store';
+import { resetAll, updateProfile, updateSettings, useAppState } from '@/lib/store';
 import { formatHour } from '@/lib/time';
 
 export default function SettingsScreen() {
-  const { settings } = useAppState();
+  const { settings, profile, customCategories } = useAppState();
+  const myCount = (customCategories ?? []).filter((c) => !c.archived).length;
   const insets = useSafeAreaInsets();
   const ringing = useCheckInsOn();
   const [restoring, setRestoring] = useState(false);
@@ -72,6 +73,18 @@ export default function SettingsScreen() {
     const ok = await restore();
     setRestoring(false);
     Alert.alert(ok ? 'All set' : 'Nothing to restore', ok ? 'Your subscription is active.' : 'We couldn’t find a Tikko subscription for this Apple ID.');
+  };
+
+  // iOS's own text prompt keeps this simple.
+  const editName = () => {
+    if (Platform.OS !== 'ios') return;
+    Alert.prompt(
+      'What should Tikko call you?',
+      'Only Tikko sees this. It stays on your phone.',
+      (value) => updateProfile({ name: value.trim() || undefined }),
+      'plain-text',
+      profile.name ?? '',
+    );
   };
 
   const erase = () => {
@@ -136,6 +149,16 @@ export default function SettingsScreen() {
       </Card>
 
       <Card style={{ paddingVertical: 4 }}>
+        <Row label="Your name" value={profile.name || 'Add'} onPress={editName} />
+        <Row
+          label="My activities"
+          value={myCount ? String(myCount) : 'Add your own'}
+          onPress={() => router.push('/activities')}
+          last
+        />
+      </Card>
+
+      <Card style={{ paddingVertical: 4 }}>
         <Row label="Manage subscription" onPress={onManage} />
         <Row label={restoring ? 'Restoring…' : 'Restore purchases'} onPress={onRestore} last />
       </Card>
@@ -158,13 +181,28 @@ export default function SettingsScreen() {
   );
 }
 
-function Row({ label, onPress, danger, last }: { label: string; onPress: () => void; danger?: boolean; last?: boolean }) {
+function Row({
+  label,
+  value,
+  onPress,
+  danger,
+  last,
+}: {
+  label: string;
+  value?: string;
+  onPress: () => void;
+  danger?: boolean;
+  last?: boolean;
+}) {
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [styles.linkRow, !last && styles.divider, pressed && { opacity: 0.6 }]}>
       <Text style={[styles.linkText, danger && { color: C.drain }]}>{label}</Text>
-      {!danger && <Text style={styles.chevron}>›</Text>}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {value ? <Text style={styles.value} numberOfLines={1}>{value}</Text> : null}
+        {!danger && <Text style={styles.chevron}>›</Text>}
+      </View>
     </Pressable>
   );
 }
@@ -219,5 +257,6 @@ const styles = StyleSheet.create({
   linkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.faint },
   linkText: { fontFamily: F.medium, fontSize: 16, color: C.ink },
+  value: { fontFamily: F.medium, fontSize: 15, color: C.sub, maxWidth: 160 },
   chevron: { fontFamily: F.medium, fontSize: 22, color: C.faint, marginTop: -2 },
 });

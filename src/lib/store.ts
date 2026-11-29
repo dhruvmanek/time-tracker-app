@@ -4,7 +4,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
-import type { AppState, HourLog, Profile, Settings } from './types';
+import type { AppState, CategoryKind, CustomCategory, HourLog, Profile, Settings } from './types';
 
 const STORAGE_KEY = 'tikk-state-v1';
 
@@ -178,6 +178,36 @@ export function updateSettings(patch: Partial<Settings>) {
 
 export function updateProfile(patch: Partial<Profile>) {
   setState((s) => ({ ...s, profile: { ...s.profile, ...patch } }));
+}
+
+// ---- Your own activities ----
+
+const KIND_COLOR: Record<CategoryKind, string> = { focus: '#3FA88A', neutral: '#9AA3AE', drain: '#E07A6B' };
+
+export function addCustomCategory(name: string, emoji: string, kind: CategoryKind): string {
+  const id = `custom-${Date.now().toString(36)}`;
+  const cat: CustomCategory = { id, name: name.trim(), emoji, kind, color: KIND_COLOR[kind] };
+  setState((s) => ({ ...s, customCategories: [...(s.customCategories ?? []), cat] }));
+  return id;
+}
+
+export function updateCustomCategory(id: string, patch: { name?: string; emoji?: string; kind?: CategoryKind }) {
+  setState((s) => ({
+    ...s,
+    customCategories: (s.customCategories ?? []).map((c) =>
+      c.id !== id
+        ? c
+        : { ...c, ...patch, name: (patch.name ?? c.name).trim(), color: KIND_COLOR[patch.kind ?? c.kind] },
+    ),
+  }));
+}
+
+/** Hide an activity from the lists. Hours already logged with it keep showing it. */
+export function removeCustomCategory(id: string) {
+  setState((s) => ({
+    ...s,
+    customCategories: (s.customCategories ?? []).map((c) => (c.id === id ? { ...c, archived: true } : c)),
+  }));
 }
 
 export function rateDay(date: string, rating: number) {

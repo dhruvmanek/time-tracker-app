@@ -5,7 +5,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -87,7 +87,7 @@ const DREAMS: Option[] = [
   { id: 'Rest', emoji: '😌', label: 'Proper rest' },
 ];
 
-const STEPS = ['welcome', 'goal', 'sinks', 'persona', 'heard', 'age', 'hours', 'shock', 'dream', 'schedule', 'how', 'wind', 'notify'] as const;
+const STEPS = ['welcome', 'name', 'goal', 'sinks', 'persona', 'heard', 'age', 'hours', 'shock', 'dream', 'schedule', 'how', 'wind', 'notify'] as const;
 
 
 export default function Onboarding() {
@@ -99,6 +99,7 @@ export default function Onboarding() {
   }, [step, i]);
 
   // Answers
+  const [name, setName] = useState('');
   const [goal, setGoal] = useState<string[]>([]);
   const [sinks, setSinks] = useState<string[]>([]);
   const [persona, setPersona] = useState<string[]>([]);
@@ -133,6 +134,7 @@ export default function Onboarding() {
 
   const finish = async (askPermission: boolean) => {
     updateProfile({
+      name: name.trim() || undefined,
       goal: goal[0],
       sinks: sinks.filter((s) => s !== 'unsure'),
       persona: persona[0],
@@ -148,6 +150,8 @@ export default function Onboarding() {
       goal: goal[0],
       persona: persona[0],
       heard_from: heard[0] ?? 'skipped',
+      // Only whether a name was given; the name itself never leaves the phone.
+      has_name: !!name.trim(),
       hours_lost: hours,
       dream: dream[0],
       sinks: sinks.join(','),
@@ -186,6 +190,43 @@ export default function Onboarding() {
         </View>
       );
       cta = continueBtn(false, 'Get started');
+      break;
+    case 'name':
+      body = (
+        <View style={{ gap: S.md }}>
+          <View style={{ alignItems: 'center' }}>
+            <Tikko mood="happy" pose="wave" size={160} />
+          </View>
+          <Typewriter text={'Nice to meet you!\nWhat should I call you?'} style={styles.qTitle} />
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder="Your first name"
+            placeholderTextColor={C.sub}
+            style={styles.nameInput}
+            maxLength={20}
+            autoCapitalize="words"
+            autoCorrect={false}
+            textContentType="givenName"
+            returnKeyType="next"
+            onSubmitEditing={next}
+          />
+          <Text style={styles.nameHint}>Only Tikko sees this. It stays on your phone.</Text>
+        </View>
+      );
+      cta = (
+        <View style={{ gap: S.xs }}>
+          <Button label="Continue" onPress={next} disabled={!name.trim()} />
+          <Button
+            label="Skip"
+            variant="ghost"
+            onPress={() => {
+              setName('');
+              next();
+            }}
+          />
+        </View>
+      );
       break;
     case 'goal':
       body = (
@@ -358,7 +399,9 @@ export default function Onboarding() {
   const progress = i / (STEPS.length - 1);
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: C.bg }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[styles.container, { paddingTop: insets.top + S.sm, paddingBottom: insets.bottom + S.md }]}>
         {step !== 'welcome' && <ProgressHeader progress={progress} onBack={back} />}
         <ScrollView
@@ -371,7 +414,7 @@ export default function Onboarding() {
         </ScrollView>
         {cta}
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -437,6 +480,19 @@ function HourRow({
 }
 
 const styles = StyleSheet.create({
+  nameInput: {
+    backgroundColor: C.card,
+    borderRadius: R.md,
+    borderWidth: 2,
+    borderColor: C.accent,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontFamily: F.medium,
+    fontSize: 18,
+    color: C.ink,
+    marginTop: S.sm,
+  },
+  nameHint: { fontFamily: F.regular, fontSize: 13, color: C.sub, textAlign: 'center' },
   container: { flex: 1, paddingHorizontal: S.md + 4 },
   center: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: S.md },
   welcomeCard: { alignSelf: 'stretch', alignItems: 'center', gap: S.sm, paddingVertical: S.lg },

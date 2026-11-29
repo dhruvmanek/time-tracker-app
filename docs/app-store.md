@@ -139,6 +139,11 @@ times a year). Ratings and reviews are one of the strongest ranking signals.
 Cleaner insights with one colour each for focus, other and distracted. Redeem an offer code right from the subscription screen. Small fixes and improvements.
 ```
 
+## What's New (1.0.2)
+```
+Tikko gets personal! Tell Tikko your name, add your own activities, and get a friendly note about your week every Sunday. Tikko now spots your habits and gives a gentle heads-up. And you can share your day or week as a story with one tap.
+```
+
 ## Offer codes
 1. App Store Connect → your app → **Subscriptions** → the subscription group → **Tikko Premium Yearly**
    (or Monthly) → **Offer Codes** → create a one-time-use offer, e.g. "1 month free", 100 codes.

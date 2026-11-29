@@ -17,6 +17,16 @@ import { maybeAskAfterGoodDay } from '@/lib/review';
 import { rateDay, useAppState } from '@/lib/store';
 import { formatHour, formatRange } from '@/lib/time';
 
+/** The "what would you do with time back?" answer from the intro, as a phrase. */
+const DREAMS: Record<string, string> = {
+  Learning: 'learning new things',
+  Fitness: 'getting fit',
+  'Family time': 'more time with family and friends',
+  Building: 'building something of your own',
+  Hobbies: 'your hobbies',
+  Rest: 'proper rest',
+};
+
 const FEELINGS = ['😞', '😐', '🙂', '😄', '🤩'];
 
 export default function RecapScreen() {
@@ -39,6 +49,10 @@ export default function RecapScreen() {
   const label = new Date(y, m - 1, d)
     .toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })
     .toUpperCase();
+  const name = state.profile.name?.trim();
+  const good = recap.mood === 'radiant' || recap.mood === 'happy';
+  const title = name ? (good ? `Nice day, ${name}!` : `Your day, ${name}`) : 'Your day with Tikko';
+  const dream = state.profile.dream ? DREAMS[state.profile.dream] : undefined;
   const delta = recap.focusPct !== null && recap.avgFocusPct !== null ? recap.focusPct - recap.avgFocusPct : null;
 
   return (
@@ -51,7 +65,7 @@ export default function RecapScreen() {
         </Pressable>
 
         <Text style={styles.date}>{label}</Text>
-        <Text style={styles.title}>Your day with Tikko</Text>
+        <Text style={styles.title}>{title}</Text>
         <View style={{ alignItems: 'center' }}>
           <Tikko mood={recap.mood} pose={recap.mood === 'radiant' ? 'cheer' : 'idle'} size={170} />
         </View>
@@ -83,6 +97,15 @@ export default function RecapScreen() {
               <Legend color={C.neutral} label={`${summary.neutral}h other`} />
               <Legend color={C.drain} label={`${summary.drain}h distracted`} />
             </View>
+          </Animated.View>
+        )}
+
+        {dream && summary.focus > 0 && (
+          <Animated.View entering={FadeInDown.delay(140)} style={[styles.card, styles.tip]}>
+            <Text style={[styles.label, { color: C.accent }]}>🎯 YOUR DREAM</Text>
+            <Text style={styles.tipHead}>
+              {summary.focus}h of focus today. That’s {summary.focus} hour{summary.focus === 1 ? '' : 's'} closer to {dream}.
+            </Text>
           </Animated.View>
         )}
 
@@ -168,7 +191,15 @@ export default function RecapScreen() {
           }
         />
 
-        <Button label="Good night, Tikko 🌙" onPress={() => router.dismissTo('/')} style={{ marginTop: S.xs }} />
+        {summary.logged > 0 && (
+          <Button
+            variant="light"
+            label="📤 Share my day"
+            onPress={() => router.push({ pathname: '/share', params: { kind: 'day', date } })}
+            style={{ marginTop: S.xs }}
+          />
+        )}
+        <Button label="Good night, Tikko 🌙" onPress={() => router.dismissTo('/')} />
       </ScrollView>
     </View>
   );

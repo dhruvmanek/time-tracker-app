@@ -1,7 +1,7 @@
 // The numbers behind Home, Insights and the recap, plus Tikko's mood rules.
 // Streaks reward logging honestly; what you did only changes Tikko's mood.
 
-import { CATEGORIES, getCategory } from './categories';
+import { activeCategories, getCategory } from './categories';
 import { addDays, dateKey } from './time';
 
 import type { AppState, DayLog, Mood, Settings } from './types';
@@ -116,7 +116,7 @@ export function topCategoryIds(state: AppState, fallback: string[], today = new 
     }
   }
   const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
-  const valid = new Set(CATEGORIES.map((c) => c.id));
+  const valid = new Set(activeCategories(state).map((c) => c.id));
   // Before there's history, put the user's biggest time sink (from onboarding) near the top.
   const sink = state.profile?.sinks?.[0];
   const result = [...ranked, ...(sink ? [fallback[0], sink] : []), ...fallback].filter((id, i, arr) => valid.has(id) && arr.indexOf(id) === i);
@@ -145,7 +145,7 @@ export function slotCategoryIds(
       if (log) score.set(log.categoryId, (score.get(log.categoryId) ?? 0) + weight);
     }
   }
-  const valid = new Set(CATEGORIES.map((c) => c.id));
+  const valid = new Set(activeCategories(state).map((c) => c.id));
   const ranked = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
   return [...ranked, ...topCategoryIds(state, fallback, today)]
     .filter((id, i, arr) => valid.has(id) && arr.indexOf(id) === i)

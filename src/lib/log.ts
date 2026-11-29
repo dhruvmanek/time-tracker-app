@@ -1,7 +1,7 @@
 // Logging an hour, shared by the check-in screen and the notification buttons.
 
 import { track } from './analytics';
-import { getCategory } from './categories';
+import { analyticsCategory, getCategory } from './categories';
 import { logHours } from './store';
 
 /** Params for the reward screen (strings, because they travel in the URL). */
@@ -23,7 +23,7 @@ export function recordLog(
 ): RewardParams {
   logHours(date, start, end, categoryId, note);
   track('checkin_logged', {
-    category: categoryId,
+    category: analyticsCategory(categoryId),
     kind: getCategory(categoryId).kind,
     hours: end - start,
     source,
