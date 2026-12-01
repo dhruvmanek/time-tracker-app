@@ -141,6 +141,8 @@ type Props = {
   bounceKey?: number;
   /** Blink every few seconds (only the happy face has a closed-eyes frame). */
   blink?: boolean;
+  /** No breathing and no fade-in: for pictures that get saved, like the share card. */
+  still?: boolean;
 };
 
 const BLINK = require('@/assets/mascot/blink.png');
@@ -177,7 +179,7 @@ function useBlink(enabled: boolean) {
   return enabled && closed;
 }
 
-export function Tikko({ mood, pose = 'idle', prop, act, sleeping = false, size = 200, bounceKey = 0, blink = false }: Props) {
+export function Tikko({ mood, pose = 'idle', prop, act, sleeping = false, size = 200, bounceKey = 0, blink = false, still = false }: Props) {
   const art = pickImage(mood, pose, prop, sleeping, act);
   const canBlink = blink && art === POSE_IMAGES.happy;
   const eyesClosed = useBlink(canBlink);
@@ -188,13 +190,14 @@ export function Tikko({ mood, pose = 'idle', prop, act, sleeping = false, size =
   // Breathing: the body gently swells and settles from its feet. No movement
   // up or down, so it reads as breathing rather than bouncing. Slower when tired.
   useEffect(() => {
+    if (still) return;
     const slow = sleeping || mood === 'drained' || mood === 'meh';
     breathe.value = withRepeat(
       withTiming(1, { duration: slow ? 3400 : 2600, easing: Easing.inOut(Easing.sin) }),
       -1,
       true,
     );
-  }, [breathe, mood, sleeping]);
+  }, [breathe, mood, sleeping, still]);
 
   // After a check-in: one small, soft hop. No shaking.
   useEffect(() => {
@@ -238,7 +241,7 @@ export function Tikko({ mood, pose = 'idle', prop, act, sleeping = false, size =
           source={art.src}
           style={{ width: size * wide, height: size, marginLeft: (size - size * wide) / 2 }}
           contentFit="contain"
-          transition={180}
+          transition={still ? 0 : 180}
         />
         {/* The closed-eyes frame sits on top and simply appears, so a blink is instant. */}
         {canBlink && (

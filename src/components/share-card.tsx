@@ -94,6 +94,7 @@ export function DayShareCard({
           mood={recap.mood}
           pose={recap.mood === 'radiant' || recap.mood === 'happy' ? 'cheer' : 'idle'}
           size={160 * u}
+          still
         />
       </View>
       <Text style={[t.big, { color: recap.mood === 'drained' ? C.drain : C.focus }]}>{recap.focusPct ?? 0}%</Text>
@@ -148,7 +149,8 @@ export function WeekShareCard({ width, note, mood }: { width: number; note: Week
     <Frame width={width} mood={mood}>
       <Text style={t.cap}>MY WEEK WITH TIKKO · {range}</Text>
       <View style={{ marginTop: 12 * u }}>
-        <Tikko mood={mood} pose={mood === 'radiant' || mood === 'happy' ? 'cheer' : 'idle'} size={150 * u} />
+        <Tikko mood={mood} pose={mood === 'radiant' || mood === 'happy' ? 'cheer' : 'idle'} size={150 * u}
+          still />
       </View>
       <Text style={[t.big, { color: C.focus }]}>{note.focusHours}h</Text>
       <Text style={t.sub}>focused this week</Text>

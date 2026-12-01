@@ -57,6 +57,7 @@ export type Event =
   | 'offer_code_tapped'
   | 'share_tapped'
   | 'shared'
+  | 'share_failed'
   | 'week_viewed'
   | 'custom_activity_added'
   | 'activity_kind_changed'

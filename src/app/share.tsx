@@ -3,7 +3,7 @@
 
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
-import { type ComponentRef, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
@@ -43,6 +43,26 @@ export default function ShareScreen() {
     })
     .toUpperCase();
 
+  const capture = async () => {
+    const uri = await captureRef(card, { format: 'png', result: 'tmpfile', width: 1080, height: 1920 });
+    // iOS gives a plain path; the share sheet needs a file URL to send it as an image.
+    return uri.startsWith('file://') ? uri : `file://${uri}`;
+  };
+
+  // Make the picture a moment after the card is on screen (images loaded, layout settled),
+  // so tapping Share is instant and never catches a half-drawn card.
+  const ready = useRef<string | null>(null);
+  useEffect(() => {
+    if (Platform.OS === 'web' || cardWidth <= 0) return;
+    ready.current = null;
+    const t = setTimeout(() => {
+      capture()
+        .then((uri) => (ready.current = uri))
+        .catch(() => {});
+    }, 700);
+    return () => clearTimeout(t);
+  }, [cardWidth, kind, date]);
+
   const share = async () => {
     if (busy) return;
     track('share_tapped', { kind });
@@ -51,28 +71,27 @@ export default function ShareScreen() {
       return;
     }
     setBusy(true);
+    let step = 'capture';
     try {
-      const uri = await captureRef(card, {
-        format: 'png',
-        result: 'tmpfile',
-        width: 1080,
-        height: 1920,
-      });
+      const fileUri = ready.current ?? (await capture());
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      // Share the picture as an image file (not a link), so Instagram, WhatsApp
-      // and Messages receive the image itself.
-      const fileUri = uri.startsWith('file://') ? uri : `file://${uri}`;
-      await Sharing.shareAsync(fileUri, {
-        mimeType: 'image/png',
-        UTI: 'public.png',
-        dialogTitle: 'Share',
-      });
-      track('shared', { kind });
+      step = 'share';
+      // Don't wait for the share sheet to close: going off to Instagram or WhatsApp can
+      // keep it "open" for a long time, and the button must keep working meanwhile.
+      Sharing.shareAsync(fileUri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Share' })
+        .then(() => track('shared', { kind }))
+        .catch((e) => {
+          track('share_failed', { kind, step: 'sheet', error: String(e).slice(0, 120) });
+          Alert.alert('Couldn’t share', 'The share sheet didn’t open. Please try again.');
+        });
     } catch (e) {
       console.warn('Share failed', e);
+      ready.current = null;
+      track('share_failed', { kind, step, error: String(e).slice(0, 120) });
       Alert.alert('Couldn’t share', 'Something went wrong making the picture. Please try again.');
     } finally {
-      setBusy(false);
+      // Give the sheet a moment to slide up before the button can be tapped again.
+      setTimeout(() => setBusy(false), 800);
     }
   };
 
