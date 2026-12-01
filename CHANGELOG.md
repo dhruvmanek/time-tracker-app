@@ -19,6 +19,9 @@ Version 1.0.2 (App Store build, not yet submitted):
 - Recap: title uses your name, and a "Your dream" line links today's focus hours to what you said you'd do with time back.
 - Settings: "Your name" and "My activities". Insights (last 7 days) links to the weekly note.
 - Privacy policy updated (name, own activities, sharing, weekly note).
+- Today: Tikko blinks every few seconds, and falls asleep (nightcap) once the last check-in of the day is logged.
+- Check-in: press and hold any activity to change how it counts (focus / other / distracted) or hide it; your own activities can be edited or removed there. Hidden ones come back in Settings → My activities.
+- **Paywall:** "Have an offer code? Redeem it" is now a clear button under the plans (it was a tiny link).
 
 ## OTA (2026-11-29)
 - **Notifications:** the quick buttons (e.g. "Deep work") now log the hour without opening Tikko, so you stay where you were. "Something else…" still opens the app.

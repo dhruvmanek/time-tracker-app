@@ -7,7 +7,7 @@
 // image, Tikko falls back to the closest mood pose.
 
 import { Image } from 'expo-image';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Animated, {
   Easing,
@@ -139,10 +139,48 @@ type Props = {
   size?: number;
   /** Increment to make Tikko do one small hop (e.g. after a check-in). */
   bounceKey?: number;
+  /** Blink every few seconds (only the happy face has a closed-eyes frame). */
+  blink?: boolean;
 };
 
-export function Tikko({ mood, pose = 'idle', prop, act, sleeping = false, size = 200, bounceKey = 0 }: Props) {
+const BLINK = require('@/assets/mascot/blink.png');
+
+/** True for a moment every few seconds, sometimes twice in a row, like a real blink. */
+function useBlink(enabled: boolean) {
+  const [closed, setClosed] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      timer = setTimeout(() => {
+        const double = Math.random() < 0.2;
+        setClosed(true);
+        timer = setTimeout(() => {
+          setClosed(false);
+          if (!double) return schedule();
+          timer = setTimeout(() => {
+            setClosed(true);
+            timer = setTimeout(() => {
+              setClosed(false);
+              schedule();
+            }, 140);
+          }, 160);
+        }, 150);
+      }, 2500 + Math.random() * 3000);
+    };
+    schedule();
+    return () => {
+      clearTimeout(timer);
+      setClosed(false);
+    };
+  }, [enabled]);
+  return enabled && closed;
+}
+
+export function Tikko({ mood, pose = 'idle', prop, act, sleeping = false, size = 200, bounceKey = 0, blink = false }: Props) {
   const art = pickImage(mood, pose, prop, sleeping, act);
+  const canBlink = blink && art === POSE_IMAGES.happy;
+  const eyesClosed = useBlink(canBlink);
   const wide = art.wide ?? 1;
   const breathe = useSharedValue(0);
   const jump = useSharedValue(0);
@@ -202,6 +240,15 @@ export function Tikko({ mood, pose = 'idle', prop, act, sleeping = false, size =
           contentFit="contain"
           transition={180}
         />
+        {/* The closed-eyes frame sits on top and simply appears, so a blink is instant. */}
+        {canBlink && (
+          <Image
+            source={BLINK}
+            style={{ position: 'absolute', top: 0, left: 0, width: size, height: size, opacity: eyesClosed ? 1 : 0 }}
+            contentFit="contain"
+            transition={0}
+          />
+        )}
       </Animated.View>
     </View>
   );

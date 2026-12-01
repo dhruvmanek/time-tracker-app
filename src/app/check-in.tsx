@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Small, Title } from '@/components/ui';
 import { C, F, R, S, sticker } from '@/constants/theme';
 import { activeCategories, DEFAULT_QUICK_IDS, getCategory } from '@/lib/categories';
+import { openActivityMenu } from '@/lib/activity-menu';
 import { recordLog } from '@/lib/log';
 import { refreshActions } from '@/lib/notifications';
 import { pendingRange, slotCategoryIds } from '@/lib/stats';
@@ -34,7 +35,9 @@ export default function CheckInScreen() {
   // What this person usually does at this time of day, same as the notification buttons.
   const usualIds = slotCategoryIds(state, start, end, DEFAULT_QUICK_IDS);
   const usuals = usualIds.map(getCategory);
-  const others = activeCategories(state).filter((c) => !usualIds.includes(c.id));
+  const visible = activeCategories(state);
+  const menu = (c: Category) => openActivityMenu(c, visible.length);
+  const others = visible.filter((c) => !usualIds.includes(c.id));
 
   const log = (categoryId: string, detail?: string, source: 'app' | 'same_as_before' = 'app') => {
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -63,14 +66,27 @@ export default function CheckInScreen() {
       <Text style={styles.section}>Your usuals</Text>
       <View style={styles.grid}>
         {usuals.map((c) => (
-          <Tile key={c.id} category={c} big selected={existing?.categoryId === c.id} onPress={() => log(c.id)} />
+          <Tile
+            key={c.id}
+            category={c}
+            big
+            selected={existing?.categoryId === c.id}
+            onPress={() => log(c.id)}
+            onLongPress={() => menu(c)}
+          />
         ))}
       </View>
 
       <Text style={styles.section}>Everything else</Text>
       <View style={styles.grid}>
         {others.map((c) => (
-          <Tile key={c.id} category={c} selected={existing?.categoryId === c.id} onPress={() => log(c.id)} />
+          <Tile
+            key={c.id}
+            category={c}
+            selected={existing?.categoryId === c.id}
+            onPress={() => log(c.id)}
+            onLongPress={() => menu(c)}
+          />
         ))}
         <Pressable
           onPress={() => router.push('/add-activity')}
@@ -100,7 +116,9 @@ export default function CheckInScreen() {
           <Text style={[styles.extraText, { color: C.drain }]}>Clear {formatHour(start)}</Text>
         </Pressable>
       )}
-      <Small style={{ textAlign: 'center' }}>Every honest check-in counts, even the scrolling ones.</Small>
+      <Small style={{ textAlign: 'center' }}>
+        Tip: press and hold an activity to change how it counts or hide it.
+      </Small>
     </ScrollView>
   );
 }
@@ -108,17 +126,21 @@ export default function CheckInScreen() {
 function Tile({
   category: c,
   onPress,
+  onLongPress,
   big,
   selected,
 }: {
   category: Category;
   onPress: () => void;
+  onLongPress?: () => void;
   big?: boolean;
   selected?: boolean;
 }) {
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={350}
       style={({ pressed }) => [
         styles.tile,
         { backgroundColor: C.card },

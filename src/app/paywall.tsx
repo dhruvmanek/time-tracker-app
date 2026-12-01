@@ -164,6 +164,15 @@ export default function Paywall() {
             )}
           </View>
         )}
+
+        {/* Easy to spot, right under the plans. */}
+        <Pressable
+          onPress={onRedeem}
+          style={({ pressed }) => [styles.codeBtn, pressed && { opacity: 0.7 }]}
+          accessibilityRole="button"
+          hitSlop={6}>
+          <Text style={styles.codeText}>🎁 Have an offer code? <Text style={{ fontFamily: F.bold }}>Redeem it</Text></Text>
+        </Pressable>
       </ScrollView>
 
       <View style={{ gap: 8 }}>
@@ -183,8 +192,6 @@ export default function Paywall() {
           <Text onPress={() => router.push({ pathname: '/legal', params: { doc: 'terms' } })}>Terms</Text>
           {'  ·  '}
           <Text onPress={() => router.push({ pathname: '/legal', params: { doc: 'privacy' } })}>Privacy</Text>
-          {'  ·  '}
-          <Text onPress={onRedeem}>Have a code?</Text>
           {!storeReady ? '  ·  Test mode' : ''}
         </Text>
       </View>
@@ -300,5 +307,14 @@ const styles = StyleSheet.create({
   retry: { alignSelf: 'flex-start', marginTop: 10, backgroundColor: C.accent, borderRadius: R.md, paddingVertical: 8, paddingHorizontal: 16 },
   retryText: { fontFamily: F.semibold, fontSize: 14.5, color: '#FFFFFF' },
   fine: { fontFamily: F.medium, fontSize: 12.5, color: C.sub, textAlign: 'center' },
+  codeBtn: {
+    alignSelf: 'center',
+    marginTop: S.sm,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: R.pill,
+    backgroundColor: C.accentSoft,
+  },
+  codeText: { fontFamily: F.semibold, fontSize: 14.5, color: C.accent },
   links: { fontFamily: F.medium, fontSize: 11.5, color: '#A3A7AE', textAlign: 'center' },
 });

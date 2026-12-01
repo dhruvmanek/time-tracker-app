@@ -68,8 +68,7 @@ export default function HomeScreen() {
   const poke = () => {
     if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     track('mascot_tapped', { mood: homeMood(mood) });
-    const lines = TAP_LINES[mood];
-    setSaid(pickOne(lines));
+    setSaid(pickOne(asleep ? SLEEP_LINES : TAP_LINES[mood]));
   };
 
   return (
@@ -108,6 +107,9 @@ export default function HomeScreen() {
         <Tikko
           mood={homeMood(mood)}
           pose={said ? 'wave' : 'idle'}
+          // After the last check-in of the day (and before the day starts), Tikko sleeps.
+          sleeping={asleep}
+          blink
           size={Math.min(250, width * 0.62)}
           bounceKey={bounce}
         />
@@ -194,6 +196,9 @@ function Legend({ color, label }: { color: string; label: string }) {
     </View>
   );
 }
+
+// Tikko is asleep, so a tap gets a sleepy reply instead of a wave.
+const SLEEP_LINES = ['Zzz… 😴 See you in the morning!', 'Shh… Tikko is recharging. 🌙', 'Zzz… great job today. 💤'];
 
 function pickOne<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];

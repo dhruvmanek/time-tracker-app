@@ -59,6 +59,8 @@ export type Event =
   | 'shared'
   | 'week_viewed'
   | 'custom_activity_added'
+  | 'activity_kind_changed'
+  | 'activity_hidden'
   | 'checkin_logged'
   | 'checkin_detail_added'
   | 'mascot_tapped'

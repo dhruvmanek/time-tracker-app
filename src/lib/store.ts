@@ -210,6 +210,20 @@ export function removeCustomCategory(id: string) {
   }));
 }
 
+/** Change how an activity counts. Built-in ones keep an override; your own are edited directly. */
+export function setCategoryKind(id: string, kind: CategoryKind) {
+  if (id.startsWith('custom-')) return updateCustomCategory(id, { kind });
+  setState((s) => ({ ...s, kindOverrides: { ...(s.kindOverrides ?? {}), [id]: kind } }));
+}
+
+export function hideCategory(id: string) {
+  setState((s) => ({ ...s, hiddenCategories: [...new Set([...(s.hiddenCategories ?? []), id])] }));
+}
+
+export function showCategory(id: string) {
+  setState((s) => ({ ...s, hiddenCategories: (s.hiddenCategories ?? []).filter((h) => h !== id) }));
+}
+
 export function rateDay(date: string, rating: number) {
   setState((s) => ({ ...s, dayRatings: { ...(s.dayRatings ?? {}), [date]: rating } }));
 }

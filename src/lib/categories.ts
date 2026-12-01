@@ -31,7 +31,14 @@ export const UNKNOWN: Category = {
 const byId = new Map(CATEGORIES.map((c) => [c.id, c]));
 
 export function getCategory(id: string): Category {
-  return byId.get(id) ?? getState().customCategories?.find((c) => c.id === id) ?? UNKNOWN;
+  const state = getState();
+  const builtIn = byId.get(id);
+  if (builtIn) {
+    // The user may count a built-in activity differently (press and hold in the check-in).
+    const kind = state.kindOverrides?.[id];
+    return kind && kind !== builtIn.kind ? { ...builtIn, kind } : builtIn;
+  }
+  return state.customCategories?.find((c) => c.id === id) ?? UNKNOWN;
 }
 
 /** An activity name inside a sentence: "TV & games" → "TV & games", "Social media" → "social media". */
@@ -44,9 +51,13 @@ export function lowerName(name: string): string {
 
 export const isCustom = (id: string) => id.startsWith('custom-');
 
-/** Built-in activities plus the user's own (not removed ones), for pickers and buttons. */
+/** Built-in activities (minus hidden ones, with the user's counting) plus the user's own (not removed ones), for pickers and buttons. */
 export function activeCategories(state: AppState = getState()): Category[] {
-  return [...CATEGORIES, ...(state.customCategories ?? []).filter((c) => !c.archived)];
+  const hidden = new Set(state.hiddenCategories ?? []);
+  return [
+    ...CATEGORIES.filter((c) => !hidden.has(c.id)).map((c) => getCategory(c.id)),
+    ...(state.customCategories ?? []).filter((c) => !c.archived),
+  ];
 }
 
 /** What analytics may see: the user's own activity names never leave the phone. */

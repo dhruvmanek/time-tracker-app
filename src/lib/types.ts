@@ -64,6 +64,10 @@ export type AppState = {
   logs: Record<string, DayLog>;
   /** Activities the user added themselves. Removed ones are kept (archived) so old logs still show. */
   customCategories?: CustomCategory[];
+  /** Built-in activities the user hid from the lists (their old hours still show). */
+  hiddenCategories?: string[];
+  /** Built-in activities the user counts differently, e.g. Meetings as Focus. */
+  kindOverrides?: Record<string, CategoryKind>;
   /** Notification responses already processed, so a tap is never counted twice. */
   handledResponses: string[];
 };

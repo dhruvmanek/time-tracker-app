@@ -27,7 +27,8 @@ Send the images in chat. They get cut out and added to the app.
 | `cheer.png` | both fists up, cheering |
 | `tired.png` | tired, dark circles, slouching |
 | `drained.png` | exhausted, sweating, drooping |
-| `sleep.png` | asleep in a striped nightcap, zzz |
+| `sleep.png` | asleep in a striped nightcap, zzz (Today after the last check-in) |
+| `blink.png` | the happy face with eyes closed, used for blinking on Today. Made by copying only the face onto `happy.png`, so nothing else moves |
 | `gamepad.png` | holding a game controller (TV & games) |
 | `swirl.png` | dizzy on a couch (Procrastinating). Wider than Tikko, so it's registered with `wide` |
 | `mug.png` | drinking coffee (Meals & rest) |

@@ -25,6 +25,7 @@ import { formatHour } from '@/lib/time';
 export default function SettingsScreen() {
   const { settings, profile, customCategories } = useAppState();
   const myCount = (customCategories ?? []).filter((c) => !c.archived).length;
+  const hiddenCount = (useAppState().hiddenCategories ?? []).length;
   const insets = useSafeAreaInsets();
   const ringing = useCheckInsOn();
   const [restoring, setRestoring] = useState(false);
@@ -152,7 +153,7 @@ export default function SettingsScreen() {
         <Row label="Your name" value={profile.name || 'Add'} onPress={editName} />
         <Row
           label="My activities"
-          value={myCount ? String(myCount) : 'Add your own'}
+          value={myCount || hiddenCount ? [myCount && `${myCount} added`, hiddenCount && `${hiddenCount} hidden`].filter(Boolean).join(' · ') : 'Add your own'}
           onPress={() => router.push('/activities')}
           last
         />
