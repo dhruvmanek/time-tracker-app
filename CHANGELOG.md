@@ -21,7 +21,7 @@ Version 1.0.2 (App Store build, not yet submitted):
 - Privacy policy updated (name, own activities, sharing, weekly note).
 - Today: Tikko blinks every few seconds, and falls asleep (nightcap) once the last check-in of the day is logged.
 - Check-in: press and hold any activity to change how it counts (focus / other / distracted) or hide it; your own activities can be edited or removed there. Hidden ones come back in Settings → My activities.
-- Sharing is more reliable: the picture is shared as a real image ("Save Image", photos in WhatsApp, Instagram and Messages), it's made as soon as the card is ready, and the Share button never gets stuck after visiting another app.
+- Sharing shares a real photo: the share sheet offers "Save Image", and WhatsApp (including search), Instagram and Messages receive a picture. The picture is made as soon as the card is ready, and the Share button never gets stuck after visiting another app.
 - **Paywall:** "Have an offer code? Redeem it" is now a clear button under the plans (it was a tiny link).
 
 ## OTA (2026-11-29)

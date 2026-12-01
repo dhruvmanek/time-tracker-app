@@ -4,7 +4,7 @@
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,6 +12,7 @@ import { DayShareCard, WeekShareCard } from '@/components/share-card';
 import { Button } from '@/components/ui';
 import { C, F, S } from '@/constants/theme';
 import { track } from '@/lib/analytics';
+import { canShareAsImage, shareImage } from '@/lib/share-image';
 import { buildRecap, recapDate } from '@/lib/recap';
 import { energyFor, moodForEnergy } from '@/lib/stats';
 import { useAppState } from '@/lib/store';
@@ -42,10 +43,11 @@ export default function ShareScreen() {
     })
     .toUpperCase();
 
-  // The picture as "data:image/png;base64,…". React Native's share sheet turns this into
-  // real image data, so iOS offers "Save Image" and WhatsApp, Instagram and Messages get a
-  // photo. (A file link is shared as a document: "Save to Files", and some apps refuse it.)
-  const capture = () => captureRef(card, { format: 'png', result: 'data-uri', width: 1080, height: 1920 });
+  // The picture as a file. It's handed to iOS as a real image (see lib/share-image).
+  const capture = async () => {
+    const uri = await captureRef(card, { format: 'png', result: 'tmpfile', width: 1080, height: 1920 });
+    return uri.startsWith('file://') ? uri : `file://${uri}`;
+  };
 
   // Make the picture a moment after the card is on screen (images loaded, layout settled),
   // so tapping Share is instant and never catches a half-drawn card.
@@ -71,18 +73,18 @@ export default function ShareScreen() {
     setBusy(true);
     let step = 'capture';
     try {
-      const image = ready.current ?? (await capture());
+      const fileUri = ready.current ?? (await capture());
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       step = 'share';
       // Don't wait for the share sheet to close: going off to Instagram or WhatsApp can
       // keep it "open" for a long time, and the button must keep working meanwhile.
-      Share.share({ url: image })
-        .then((result) => {
-          // activityType says where it went, e.g. WhatsApp or Save Image (no content is sent).
-          if (result.action === Share.sharedAction) track('shared', { kind, target: result.activityType ?? 'unknown' });
+      shareImage(fileUri)
+        .then((r) => {
+          // Where it went, e.g. WhatsApp or Save Image (no content is sent).
+          if (r.completed) track('shared', { kind, target: r.target, as_image: canShareAsImage });
         })
         .catch((e) => {
-          track('share_failed', { kind, step: 'sheet', error: String(e).slice(0, 120) });
+          track('share_failed', { kind, step: 'sheet', error: String(e).slice(0, 120), as_image: canShareAsImage });
           Alert.alert('Couldn’t share', 'The share sheet didn’t open. Please try again.');
         });
     } catch (e) {
