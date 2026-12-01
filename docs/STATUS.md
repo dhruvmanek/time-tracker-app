@@ -12,7 +12,7 @@ _Last updated: 2026-11-29_
 | App Store version | **1.0.1** (iOS) |
 | Last OTA update | **2026-11-29** to channel `production` (runtime version 1.0.1): quick notification buttons log in the background; buttons picked per hour; recap waits for the last check-in; "Nice!" and "Good night" end on Today |
 | OTA reaches | 1.0.1 builds only. Version 1.0 has no OTA support |
-| Next version | **1.0.2** created in App Store Connect, not submitted. TestFlight build of 1 Dec 2026 tested: emoji box, press-and-hold menu and blinking work; sleeping Tikko not yet checked; sharing was unreliable. Sharing fix is JS-only and goes to that TestFlight build with `eas update --channel production` (runtime 1.0.2, so App Store 1.0.1 users are not affected). Failures now show in PostHog as `share_failed`. Listing: support and privacy URLs changed to gettikko.com |
+| Next version | **1.0.2** created in App Store Connect, not submitted. TestFlight build of 1 Dec 2026 tested: emoji box, press-and-hold menu and blinking work; sleeping Tikko not yet checked. Sharing fixes are JS-only and go to that build with `eas update --channel production --environment production` (runtime 1.0.2, so App Store 1.0.1 users are not affected): first OTA (2 Dec) fixed the stuck button; next OTA shares as image data via React Native `Share` instead of a file (`expo-sharing` is now unused but still installed). Failures show in PostHog as `share_failed`. Listing: support and privacy URLs changed to gettikko.com |
 | EAS builds | Free plan: limited builds per month (renews on the 1st). Batch changes; see "Saving builds" in AGENTS.md |
 | Bundle ID / Apple ID | `com.dhruvmanek.tikk` / `6835830059` |
 
