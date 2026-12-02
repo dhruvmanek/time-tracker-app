@@ -10,7 +10,8 @@ onboarding, the paywall, pricing, notifications, or the App Store listing, becau
 the numbers.
 
 ## Unreleased
-Version 1.0.2 (App Store build, not yet submitted):
+
+## 1.0.2 (2026-12-02)
 - **Onboarding:** new "What should Tikko call you?" step right after the welcome (optional). Tikko uses your name on Today, in the recap and in the weekly note.
 - **Notifications:** new weekly note every Sunday at 7:30 PM (so it never arrives together with a check-in): "Your week with Tikko is ready".
 - "Share my day" on the evening recap and "Share my week" on the weekly note: a story-sized picture (focus score, hour strip, Tikko) shared as an image to Instagram, WhatsApp and more. It never shows your name or typed details.
@@ -21,7 +22,7 @@ Version 1.0.2 (App Store build, not yet submitted):
 - Privacy policy updated (name, own activities, sharing, weekly note).
 - Today: Tikko blinks every few seconds, and falls asleep (nightcap) once the last check-in of the day is logged.
 - Check-in: press and hold any activity to change how it counts (focus / other / distracted) or hide it; your own activities can be edited or removed there. Hidden ones come back in Settings → My activities.
-- Sharing shares a real photo: the share sheet offers "Save Image", and WhatsApp (including search), Instagram and Messages receive a picture. The picture is made as soon as the card is ready, and the Share button never gets stuck after visiting another app.
+- Sharing: the picture is shared as a PNG file (works with recent contacts and "Save to Files"; WhatsApp search and "Save Image" can fail until the next build adds real-image sharing). The picture is made as soon as the card is ready, and the Share button never gets stuck after visiting another app (delivered by OTA on 1 Dec to the 1.0.2 build).
 - **Paywall:** "Have an offer code? Redeem it" is now a clear button under the plans (it was a tiny link).
 
 ## OTA (2026-11-29)
