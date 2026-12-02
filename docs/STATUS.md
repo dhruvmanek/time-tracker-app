@@ -12,7 +12,7 @@ _Last updated: 2026-12-02_
 | App Store version | **1.0.2** (iOS), live since 2026-12-02 |
 | Last OTA update | **2026-12-01** to channel `production` (runtime version 1.0.2): sharing falls back to sharing the PNG file; Share button no longer sticks; picture made ahead of time. Users get it on their second launch of 1.0.2 |
 | OTA reaches | 1.0.2 builds only (runtime follows the app version). 1.0.1 users get these changes by updating from the App Store |
-| Next version | None started. Sleeping Tikko still to be checked on a real phone (JS-only, fix by OTA if needed) |
+| Next version | None started. All 1.0.2 features checked on a real phone (sleeping Tikko confirmed 2026-12-02) |
 | Waiting for a build | `modules/share-image` (share as a real image: "Save Image", WhatsApp search). Already in the code with a fallback; goes into the next build with the next major update. |
 | EAS builds | Free plan: limited builds per month (renews on the 1st). Batch changes; see "Saving builds" in AGENTS.md |
 | Bundle ID / Apple ID | `com.dhruvmanek.tikk` / `6835830059` |
